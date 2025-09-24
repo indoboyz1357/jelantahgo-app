@@ -1,48 +1,101 @@
-/**
- * Copyright 2025 Google LLC
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 
-import { gemini15Flash, googleAI } from '@genkit-ai/googleai';
-import { genkit, z } from 'genkit';
+import { Customer, Order, User, UserRole } from './src/models';
 
-const ai = genkit({
-  plugins: [googleAI()],
-});
+// Mock data for demonstration
+const mockUsers: User[] = [
+    { id: 'admin', email: 'admin@example.com', role: 'admin', displayName: 'Admin User' },
+    { id: 'courier1', email: 'courier1@example.com', role: 'courier', displayName: 'Courier One' },
+    { id: 'warehouse', email: 'warehouse@example.com', role: 'warehouse', displayName: 'Warehouse User' },
+];
 
-const prompt = ai.definePrompt({
-  name: 'Character Prompt',
-  model: gemini15Flash,
-  input: {
-    schema: z.object({
-      inspiration: z.string(),
-    }),
-  },
-  output: {
-    format: 'json',
-    schema: z.object({
-      name: z.string(),
-      strength: z.number(),
-      intelligence: z.number(),
-      description: z.string(),
-    }),
-  },
-  prompt: `You're a expert DnD designer, create a new character.
-    Base the character on {{inspiration}} but don't make it
-    an exact match.`,
-});
+const mockCustomers: Customer[] = [
+    {
+        id: 'cust1',
+        name: 'John Doe',
+        phoneNumber: '123456789',
+        address: '123 Main St',
+        district: 'Central',
+        city: 'Metropolis',
+        location: { latitude: 0, longitude: 0 },
+        totalLiters: 100,
+        downlineCount: 2,
+    }
+];
 
-(async () => {
-  console.log((await prompt({ inspiration: 'Yogi Berra' })).output);
-})();
+const mockOrders: Order[] = [
+    {
+        id: 'order1',
+        customer: {
+            name: 'Jane Smith',
+            phoneNumber: '987654321',
+            district: 'Downtown',
+            city: 'Metropolis',
+        },
+        liters: 50,
+        status: 'ready',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+    }
+];
+
+// --- UI Components (placeholders) ---
+
+function AdminDashboard() {
+    console.log("--- Admin Dashboard ---");
+    console.log("Quick Pick Up, Order List, Customer Management, Billing, Settings, User Management");
+}
+
+function CustomerDashboard() {
+    console.log("--- Customer Dashboard ---");
+    console.log("Request Pickup, Track Order, Transaction History, Referral System, Chat with Courier, Track Courier");
+}
+
+function CourierDashboard() {
+    console.log("--- Courier Dashboard ---");
+    console.log("Claim Order, Update Status, Input Liters, Upload Proof, Cancel Pickup, Pickup History, GPS Tracking, Chat Customer");
+}
+
+function WarehouseDashboard() {
+    console.log("--- Warehouse Dashboard ---");
+    console.log("Verify Pickup, Revise Data");
+}
+
+
+// --- Main Application Logic ---
+
+function main(currentUser: User) {
+    console.log(`Welcome, ${currentUser.displayName || currentUser.email}!`);
+
+    switch (currentUser.role) {
+        case 'admin':
+            AdminDashboard();
+            break;
+        // Customer is not a user role, but a separate entity
+        // case 'customer':
+        //     CustomerDashboard();
+        //     break;
+        case 'courier':
+            CourierDashboard();
+            break;
+        case 'warehouse':
+            WarehouseDashboard();
+            break;
+        default:
+            console.log("Invalid user role");
+    }
+}
+
+// Simulate running the app for different users
+
+console.log("--- Running app for Admin ---");
+main(mockUsers[0]);
+
+console.log("\n--- Running app for Courier ---");
+main(mockUsers[1]);
+
+console.log("\n--- Running app for Warehouse ---");
+main(mockUsers[2]);
+
+// We can also show the customer view
+console.log("\n--- Customer View ---");
+CustomerDashboard();
